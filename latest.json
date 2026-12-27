@@ -1,6 +1,6 @@
 {
-  "version": "26.12.3",
-  "deb": "https://raw.githubusercontent.com/elie55-de/elisynk-releases-raspberry/main/packages/elisynk-raspberry_26.12.3_all.deb",
-  "sha256": "5e77fd063df54fe1378258a9348720328baaa093f18b43dd8ad7defe5fa513cb",
-  "published": "2026-12-27T21:17:52Z"
+  "version": "26.12.4",
+  "deb": "https://raw.githubusercontent.com/elie55-de/elisynk-releases-raspberry/main/packages/elisynk-raspberry_26.12.4_all.deb",
+  "sha256": "becbe4b6a998cf68ca9b70197d2237d692f0a43a7b28a5ce1be1df4664544842",
+  "published": "2026-12-27T21:41:06Z"
 }
