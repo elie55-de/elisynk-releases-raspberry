@@ -1,0 +1,70 @@
+name: Publication
+
+# À chaque nouvelle version (latest.json), fabrique l'image « Terminal ELISYNK » pour
+# Raspberry Pi 4 et 5 et la publie avec le paquet d'installation. Liens stables :
+#   .../releases/latest/download/ELISYNK-Terminal-Raspberry.img.xz
+#   .../releases/latest/download/elisynk-raspberry.deb
+on:
+  push:
+    branches: [main]
+    paths: ["latest.json", ".github/workflows/publish.yml"]
+  workflow_dispatch:
+
+concurrency:
+  group: publication
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Version
+        id: v
+        run: |
+          V=$(python3 -c "import json;print(json.load(open('latest.json'))['version'])")
+          echo "$V" | grep -Eq '^[0-9]+(\.[0-9]+)+$'
+          echo "version=$V" >> "$GITHUB_OUTPUT"
+          # Le paquet doit correspondre à l'empreinte annoncée
+          SHA=$(python3 -c "import json;print(json.load(open('latest.json'))['sha256'])")
+          echo "$SHA  packages/elisynk-raspberry_${V}_all.deb" | sha256sum -c
+          if gh release view "v$V" >/dev/null 2>&1; then echo "exists=1" >> "$GITHUB_OUTPUT"; fi
+
+      - name: Émulation ARM64
+        if: steps.v.outputs.exists != '1'
+        uses: docker/setup-qemu-action@v3
+        with:
+          platforms: arm64
+
+      - name: Image Terminal ELISYNK
+        if: steps.v.outputs.exists != '1'
+        env:
+          V: ${{ steps.v.outputs.version }}
+        run: |
+          sudo apt-get update -q && sudo apt-get install -y -q parted e2fsprogs xz-utils dosfstools
+          sudo bash tools/build-image.sh "packages/elisynk-raspberry_${V}_all.deb" dist
+          sudo chown -R "$USER" dist
+          cd dist
+          rm -f ./*.sha256
+          mv "ELISYNK-Terminal-Raspberry-${V}.img.xz" ELISYNK-Terminal-Raspberry.img.xz
+          cp "../packages/elisynk-raspberry_${V}_all.deb" elisynk-raspberry.deb
+          sha256sum ELISYNK-Terminal-Raspberry.img.xz elisynk-raspberry.deb > SHA256SUMS.txt
+          ls -lh
+
+      - name: Mise en téléchargement
+        if: steps.v.outputs.exists != '1'
+        env:
+          V: ${{ steps.v.outputs.version }}
+        run: |
+          printf '%s\n' "ELISYNK pour Raspberry Pi 4 et 5, version $V." "" \
+            "- **ELISYNK-Terminal-Raspberry.img.xz** : image complète à copier sur une carte microSD avec Raspberry Pi Imager (« Use custom », sans personnalisation)." \
+            "- **elisynk-raspberry.deb** : programme à installer sur Raspberry Pi OS 64 bits (sudo apt install ./elisynk-raspberry.deb)." "" \
+            "Les Raspberry déjà installés se mettent à jour automatiquement." > /tmp/notes.md
+          gh release create "v$V" dist/* --title "ELISYNK Raspberry $V" --latest --notes-file /tmp/notes.md
