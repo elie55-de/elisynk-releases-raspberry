@@ -79,6 +79,8 @@ echo "{\"language\": \"fr\"}" > /home/elisynk/.config/elisynk/settings.json
 chown elisynk:elisynk /home/elisynk/.config/elisynk/settings.json
 
 # Vérifications
+for k in /lib/modules/*; do find "$k" -name "snd-dummy.ko*" | grep -q . || { echo "snd-dummy absent de $k"; exit 1; }; done
+command -v aplay
 systemctl is-enabled elisynk-kiosk.service
 cat /etc/systemd/system/elisynk-kiosk.service
 ls /etc/cloud/cloud.cfg.d/ 2>/dev/null || true
