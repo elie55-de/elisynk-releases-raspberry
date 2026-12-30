@@ -1,7 +1,7 @@
 {
-  "version": "26.12.16",
-  "deb": "https://raw.githubusercontent.com/elie55-de/elisynk-releases-raspberry/main/packages/elisynk-raspberry_26.12.16_all.deb",
-  "sha256": "e1f51475f0fc5c67ee967b7cec47260f72c9cdc256bc7016d1e59050db768db8",
+  "version": "26.12.17",
+  "deb": "https://raw.githubusercontent.com/elie55-de/elisynk-releases-raspberry/main/packages/elisynk-raspberry_26.12.17_all.deb",
+  "sha256": "4ba836ab77985e68fdb9184a4ff8ef7ee94eeed1253bb1f6b7bbaa03086ffccd",
   "image": "https://github.com/elie55-de/elisynk-releases-raspberry/releases/latest/download/ELISYNK-Terminal-Raspberry.img.xz",
-  "published": "2026-12-30T01:39:00Z"
+  "published": "2026-12-30T02:36:41Z"
 }

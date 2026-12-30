@@ -75,8 +75,6 @@ ln -sf /usr/share/zoneinfo/Europe/Paris /etc/localtime && echo Europe/Paris > /e
 echo elisynk-terminal > /etc/hostname
 sed -i "s/127.0.1.1.*/127.0.1.1\telisynk-terminal/" /etc/hosts
 install -d -o elisynk -g elisynk /home/elisynk/.config /home/elisynk/.config/elisynk
-echo "{\"language\": \"fr\"}" > /home/elisynk/.config/elisynk/settings.json
-chown elisynk:elisynk /home/elisynk/.config/elisynk/settings.json
 
 # Vérifications
 for k in /lib/modules/*; do find "$k" -name "snd-dummy.ko*" | grep -q . || { echo "snd-dummy absent de $k"; exit 1; }; done
